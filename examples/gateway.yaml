@@ -1,0 +1,14 @@
+name: orders-gateway
+
+upstream:
+  spec: orders.openapi.json
+  base_url: http://127.0.0.1:8000
+  auth:
+    type: bearer
+    env: ORDERS_API_TOKEN     # the agent never sees this credential
+  timeout: 10
+  max_retries: 2
+
+policy: policy.yaml
+audit_log: .agentgate/audit.jsonl
+approvals_db: .agentgate/approvals.db

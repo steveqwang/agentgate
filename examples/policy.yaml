@@ -1,0 +1,28 @@
+roles:
+  # Support agents can look things up, nothing else.
+  viewer:
+    allow: ["list_*", "get_*"]
+    max_risk: read
+
+  # Ops agents can also issue refunds and cancel orders, but a human signs off on both.
+  operator:
+    allow: ["*"]
+
+  # Analytics agents: read-only, and explicitly never anything about refunds.
+  analyst:
+    allow: ["*"]
+    deny: ["*refund*"]
+    max_risk: read
+
+approval:
+  risks: [destructive]          # every DELETE needs a human
+  tools: ["create_refund"]      # ...and so does moving money
+  ttl_seconds: 3600             # unapproved requests expire after an hour
+  wait_seconds: 0               # return immediately; the agent retries after approval
+
+rate_limits:
+  default: { per_minute: 60 }
+  tools:
+    create_refund: { per_minute: 5, burst: 2 }
+
+redact: [authorization, password, token, card_number]
